@@ -1,0 +1,712 @@
+/* ===== RESET & BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #FF6B6B;
+    --secondary: #4ECDC4;
+    --accent: #FFE66D;
+    --purple: #A855F7;
+    --green: #10B981;
+    --orange: #F97316;
+    --blue: #3B82F6;
+    --bg: #FFF9F0;
+    --text: #2D3748;
+    --white: #FFFFFF;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* ===== HEADER ===== */
+.main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 20px;
+    transition: all 0.3s;
+}
+
+nav a:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+}
+
+.score-board {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* ===== HERO SECTION ===== */
+.hero {
+    min-height: 85vh;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 60px 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.hero-content {
+    z-index: 2;
+    color: white;
+}
+
+.hero-content h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 4rem;
+    line-height: 1.2;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+.hero-content p {
+    font-size: 1.5rem;
+    margin-bottom: 40px;
+    opacity: 0.9;
+}
+
+.btn-start {
+    background: var(--accent);
+    color: #333;
+    border: none;
+    padding: 18px 50px;
+    font-size: 1.4rem;
+    font-family: 'Fredoka One', cursive;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.btn-start:hover {
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+.hero-animation {
+    z-index: 2;
+    position: relative;
+}
+
+.floating-number {
+    background: rgba(255,255,255,0.9);
+    color: var(--purple);
+    padding: 15px 25px;
+    border-radius: 15px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    margin: 15px;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+    animation-delay: var(--delay);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-20px) rotate(2deg); }
+}
+
+/* ===== LESSONS SECTION ===== */
+.lessons {
+    padding: 80px 40px;
+    text-align: center;
+}
+
+.lessons h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    color: var(--purple);
+    margin-bottom: 50px;
+}
+
+.lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.lesson-card {
+    background: white;
+    border-radius: 25px;
+    padding: 40px 30px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    border: 3px solid transparent;
+}
+
+.lesson-card:hover {
+    transform: translateY(-15px) scale(1.03);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+}
+
+.lesson-card.addition { border-color: var(--green); }
+.lesson-card.subtraction { border-color: var(--primary); }
+.lesson-card.multiplication { border-color: var(--blue); }
+.lesson-card.division { border-color: var(--orange); }
+
+.lesson-card.addition:hover { background: #ECFDF5; }
+.lesson-card.subtraction:hover { background: #FFF5F5; }
+.lesson-card.multiplication:hover { background: #EFF6FF; }
+.lesson-card.division:hover { background: #FFF7ED; }
+
+.card-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.lesson-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+}
+
+.lesson-card p {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.difficulty {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+.btn-lesson {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-family: 'Fredoka One', cursive;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-lesson:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 20px rgba(102,126,234,0.5);
+}
+
+/* ===== QUIZ SECTION ===== */
+.quiz-section {
+    padding: 80px 40px;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: white;
+    text-align: center;
+}
+
+.quiz-section h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+}
+
+.quiz-container {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    padding: 40px;
+    max-width: 700px;
+    margin: 0 auto;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+    background: rgba(255,255,255,0.1);
+    padding: 15px 25px;
+    border-radius: 15px;
+}
+
+.question-box {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.question {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    width: 100%;
+}
+
+.option-btn {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    font-size: 1.5rem;
+    font-family: 'Fredoka One', cursive;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.option-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.05);
+    border-color: var(--accent);
+}
+
+.option-btn.correct {
+    background: var(--green) !important;
+    border-color: var(--green);
+    animation: correctAnim 0.5s ease;
+}
+
+.option-btn.wrong {
+    background: var(--primary) !important;
+    border-color: var(--primary);
+    animation: wrongAnim 0.5s ease;
+}
+
+@keyframes correctAnim {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+@keyframes wrongAnim {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+.quiz-controls {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn-quiz {
+    background: var(--accent);
+    color: #333;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 25px;
+    font-size: 1.2rem;
+    font-family: 'Fredoka One', cursive;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-quiz:hover {
+    transform: scale(1.1);
+}
+
+#quizLevel {
+    padding: 12px 20px;
+    border-radius: 15px;
+    border: none;
+    font-size: 1rem;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+}
+
+/* ===== PROGRESS SECTION ===== */
+.progress-section {
+    padding: 80px 40px;
+    text-align: center;
+}
+
+.progress-section h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    color: var(--purple);
+    margin-bottom: 50px;
+}
+
+.progress-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.progress-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.progress-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+.progress-bar {
+    background: #E5E7EB;
+    border-radius: 10px;
+    height: 20px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 10px;
+    width: 0%;
+    transition: width 1s ease;
+}
+
+/* ===== MODAL ===== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 30px;
+    padding: 50px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    animation: modalIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.close-btn:hover {
+    transform: rotate(90deg) scale(1.2);
+}
+
+/* ===== RESULT MODAL ===== */
+.result-modal {
+    text-align: center;
+}
+
+.result-modal h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    color: var(--purple);
+    margin-bottom: 30px;
+}
+
+.big-score {
+    font-family: 'Fredoka One', cursive;
+    font-size: 5rem;
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+.stars-earned {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+.result-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.result-buttons button {
+    padding: 15px 35px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.2rem;
+    font-family: 'Fredoka One', cursive;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.result-buttons button:hover {
+    transform: scale(1.1);
+}
+
+/* ===== LESSON MODAL CONTENT ===== */
+.lesson-intro {
+    text-align: center;
+}
+
+.lesson-intro h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: var(--purple);
+    margin-bottom: 20px;
+}
+
+.lesson-example {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin: 20px 0;
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+}
+
+.lesson-practice {
+    margin-top: 30px;
+}
+
+.practice-question {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    color: var(--text);
+    margin-bottom: 20px;
+}
+
+.practice-input {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+}
+
+.practice-input input {
+    padding: 15px 25px;
+    font-size: 1.8rem;
+    font-family: 'Fredoka One', cursive;
+    border: 3px solid #E5E7EB;
+    border-radius: 15px;
+    text-align: center;
+    width: 150px;
+    transition: all 0.3s;
+}
+
+.practice-input input:focus {
+    border-color: var(--purple);
+    outline: none;
+    box-shadow: 0 0 20px rgba(168,85,247,0.3);
+}
+
+.check-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 15px;
+    font-size: 1.3rem;
+    font-family: 'Fredoka One', cursive;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.check-btn:hover {
+    transform: scale(1.1);
+}
+
+.feedback {
+    font-size: 1.5rem;
+    font-family: 'Fredoka One', cursive;
+    margin-top: 20px;
+    min-height: 40px;
+}
+
+.feedback.correct { color: var(--green); }
+.feedback.wrong { color: var(--primary); }
+
+/* ===== CONFETTI ===== */
+.confetti-piece {
+    position: fixed;
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    animation: confettiFall 3s linear forwards;
+    z-index: 9999;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .hero {
+        flex-direction: column;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .hero-content h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero-animation {
+        margin-top: 30px;
+    }
+
+    .floating-number {
+        font-size: 1rem;
+        padding: 10px 15px;
+    }
+
+    .lessons-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .options {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .main-header {
+        padding: 10px 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    nav a {
+        margin: 0 8px;
+        font-size: 0.9rem;
+    }
+
+    .quiz-header {
+        font-size: 0.9rem;
+        padding: 10px 15px;
+    }
+
+    .question {
+        font-size: 2rem;
+    }
+
+    .modal-content {
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .lessons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+}
