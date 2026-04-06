@@ -1,180 +1,1540 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎉 Kids Math Fun!</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Adventure — Learn Maths the Fun Way!</title>
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --space-bg: #0a0a2e;
+    --jungle-bg: #1a3a1a;
+    --ocean-bg: #0a1a3a;
+    --castle-bg: #1a0a2e;
+    --candy-bg: #2a0a1a;
+    --robot-bg: #0a1a2a;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.5s;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* ── ANIMATED BACKGROUND PARTICLES ── */
+  .particles {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float-particle linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes float-particle {
+    0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── THEME CLASSES ── */
+  body.theme-space   { background: linear-gradient(135deg, #0a0a2e 0%, #1a0a4e 50%, #0a1a3e 100%); color: #fff; }
+  body.theme-jungle  { background: linear-gradient(135deg, #1a3a1a 0%, #0a2a0a 50%, #2a4a1a 100%); color: #fff; }
+  body.theme-ocean   { background: linear-gradient(135deg, #0a1a3a 0%, #0a2a4a 50%, #0a1a5a 100%); color: #fff; }
+  body.theme-castle  { background: linear-gradient(135deg, #1a0a2e 0%, #2a0a1e 50%, #1a1a2e 100%); color: #fff; }
+  body.theme-candy   { background: linear-gradient(135deg, #2a0a2a 0%, #3a0a1a 50%, #2a1a3a 100%); color: #fff; }
+  body.theme-robot   { background: linear-gradient(135deg, #0a1a2a 0%, #0a2a3a 50%, #1a1a2a 100%); color: #fff; }
+
+  /* ── GLASS CARD ── */
+  .glass-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    padding: 2rem;
+    position: relative; z-index: 1;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    width: 100%; max-width: 700px;
+  }
+
+  /* ══════════════════════════════════════
+     WELCOME SCREEN
+  ══════════════════════════════════════ */
+  #welcomeScreen {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  .welcome-title {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 900;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    margin-bottom: 0.5rem;
+    animation: bounce-in 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    position: relative; z-index: 1;
+  }
+  .welcome-subtitle {
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 2.5rem;
+    position: relative; z-index: 1;
+  }
+  @keyframes bounce-in {
+    0%   { transform: scale(0.3); opacity: 0; }
+    50%  { transform: scale(1.05); }
+    70%  { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── AGE GROUP SELECTOR ── */
+  .selector-title {
+    font-size: 1.1rem; font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    text-align: center; margin-bottom: 1rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .age-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem; margin-bottom: 2rem;
+  }
+  .age-btn {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 16px; padding: 1rem 0.5rem;
+    cursor: pointer; transition: all 0.25s;
+    text-align: center; color: #fff;
+  }
+  .age-btn:hover, .age-btn.selected {
+    background: rgba(255,255,255,0.3);
+    border-color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .age-btn.selected { background: rgba(255,255,255,0.4); }
+  .age-btn .age-emoji { font-size: 2rem; display: block; margin-bottom: 0.4rem; }
+  .age-btn .age-label { font-size: 0.85rem; font-weight: 700; display: block; }
+  .age-btn .age-range { font-size: 0.72rem; color: rgba(255,255,255,0.7); display: block; margin-top: 2px; }
+  .age-btn .age-desc  { font-size: 0.68rem; color: rgba(255,255,255,0.6); display: block; margin-top: 3px; }
+
+  /* ── THEME SELECTOR ── */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.75rem; margin-bottom: 2rem;
+  }
+  .theme-btn {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 16px; padding: 0.85rem 0.4rem;
+    cursor: pointer; transition: all 0.25s;
+    text-align: center; color: #fff;
+  }
+  .theme-btn:hover, .theme-btn.selected {
+    border-color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .theme-btn .theme-emoji { font-size: 1.8rem; display: block; margin-bottom: 0.3rem; }
+  .theme-btn .theme-name  { font-size: 0.75rem; font-weight: 700; display: block; }
+  .theme-btn.selected { background: rgba(255,255,255,0.3); border-color: #fff; }
+
+  /* ── NAME INPUT ── */
+  .name-input-wrap { margin-bottom: 1.5rem; }
+  .name-input-wrap label {
+    display: block; font-size: 0.85rem; font-weight: 700;
+    color: rgba(255,255,255,0.8); margin-bottom: 0.5rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .name-input {
+    width: 100%; padding: 0.85rem 1.25rem;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 12px; color: #fff;
+    font-size: 1.1rem; font-weight: 600;
+    outline: none; transition: border-color 0.2s;
+  }
+  .name-input::placeholder { color: rgba(255,255,255,0.4); }
+  .name-input:focus { border-color: #fff; background: rgba(255,255,255,0.25); }
+
+  /* ── TOPIC SELECTOR ── */
+  .topic-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem; margin-bottom: 1.5rem;
+  }
+  .topic-btn {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 0.75rem;
+    cursor: pointer; transition: all 0.2s;
+    text-align: center; color: #fff;
+    font-size: 0.85rem; font-weight: 600;
+  }
+  .topic-btn:hover, .topic-btn.selected {
+    background: rgba(255,255,255,0.3);
+    border-color: #fff; transform: scale(1.03);
+  }
+  .topic-btn .topic-emoji { font-size: 1.4rem; display: block; margin-bottom: 0.2rem; }
+
+  /* ── START BUTTON ── */
+  .start-btn {
+    width: 100%; padding: 1.1rem;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border: none; border-radius: 16px;
+    color: #fff; font-size: 1.3rem; font-weight: 900;
+    cursor: pointer; transition: all 0.25s;
+    letter-spacing: 0.05em;
+    box-shadow: 0 8px 25px rgba(240,100,200,0.4);
+    text-transform: uppercase;
+  }
+  .start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(240,100,200,0.5);
+  }
+  .start-btn:active { transform: translateY(0); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ══════════════════════════════════════
+     GAME SCREEN
+  ══════════════════════════════════════ */
+  #gameScreen { padding: 1rem; }
+
+  /* ── TOP BAR ── */
+  .game-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; max-width: 700px;
+    margin-bottom: 1rem; position: relative; z-index: 1;
+    flex-wrap: wrap; gap: 0.5rem;
+  }
+  .topbar-pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 50px; padding: 0.4rem 0.85rem;
+    font-size: 0.82rem; font-weight: 700; color: #fff;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .topbar-pill .pill-icon { font-size: 1rem; }
+
+  /* ── TIMER RING ── */
+  .timer-wrap {
+    position: relative; width: 70px; height: 70px;
+    flex-shrink: 0;
+  }
+  .timer-svg { transform: rotate(-90deg); }
+  .timer-track { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 6; }
+  .timer-fill  {
+    fill: none; stroke: #f093fb; stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 157;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .timer-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 900; color: #fff;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    width: 100%; max-width: 700px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50px; height: 10px;
+    margin-bottom: 1rem; position: relative; z-index: 1;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 50px;
+    background: linear-gradient(90deg, #f093fb, #f5576c);
+    transition: width 0.4s ease;
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-label {
+    font-size: 0.78rem; font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    margin-bottom: 0.5rem; text-align: center;
+  }
+  .question-text {
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    font-weight: 900; text-align: center;
+    color: #fff; margin-bottom: 0.5rem;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    line-height: 1.1;
+    animation: question-pop 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes question-pop {
+    0%   { transform: scale(0.7); opacity: 0; }
+    80%  { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .question-hint {
+    font-size: 0.82rem; color: rgba(255,255,255,0.5);
+    text-align: center; margin-bottom: 1.5rem;
+    min-height: 1.2em;
+  }
+
+  /* ── ANSWER GRID ── */
+  .answers-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.85rem; margin-bottom: 1rem;
+  }
+  .answer-btn {
+    padding: 1.1rem 0.5rem;
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 16px; color: #fff;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 800; cursor: pointer;
+    transition: all 0.2s; position: relative;
+    overflow: hidden;
+  }
+  .answer-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,0); transition: background 0.2s;
+  }
+  .answer-btn:hover:not(:disabled)::before { background: rgba(255,255,255,0.1); }
+  .answer-btn:hover:not(:disabled) {
+    border-color: rgba(255,255,255,0.6);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .answer-btn:disabled { cursor: not-allowed; }
+  .answer-btn.correct {
+    background: linear-gradient(135deg, #11998e, #38ef7d) !important;
+    border-color: #38ef7d !important;
+    transform: scale(1.05) !important;
+    box-shadow: 0 0 30px rgba(56,239,125,0.5) !important;
+  }
+  .answer-btn.wrong {
+    background: linear-gradient(135deg, #eb3349, #f45c43) !important;
+    border-color: #f45c43 !important;
+    animation: shake 0.4s ease;
+  }
+  .answer-btn.reveal {
+    background: linear-gradient(135deg, #11998e, #38ef7d) !important;
+    border-color: #38ef7d !important;
+    opacity: 0.7;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%  { transform: translateX(-8px); }
+    40%  { transform: translateX(8px); }
+    60%  { transform: translateX(-6px); }
+    80%  { transform: translateX(6px); }
+  }
+
+  /* ── FEEDBACK ── */
+  .feedback-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    animation: feedback-pop 0.6s ease forwards;
+  }
+  @keyframes feedback-pop {
+    0%   { opacity: 0; transform: scale(0.5); }
+    30%  { opacity: 1; transform: scale(1.2); }
+    70%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.8); }
+  }
+  .feedback-text {
+    font-size: clamp(3rem, 12vw, 6rem);
+    font-weight: 900; text-align: center;
+    filter: drop-shadow(0 4px 20px rgba(0,0,0,0.4));
+  }
+
+  /* ── STREAK ── */
+  .streak-badge {
+    position: fixed; top: 1rem; left: 1rem; z-index: 50;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    border-radius: 50px; padding: 0.4rem 0.85rem;
+    font-size: 0.85rem; font-weight: 800; color: #fff;
+    box-shadow: 0 4px 15px rgba(240,100,200,0.4);
+    display: none;
+    animation: streak-pop 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes streak-pop {
+    0%   { transform: scale(0.5) rotate(-10deg); }
+    70%  { transform: scale(1.1) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* ── HINT BUTTON ── */
+  .hint-btn {
+    width: 100%; padding: 0.6rem;
+    background: rgba(255,193,7,0.2);
+    border: 1px solid rgba(255,193,7,0.4);
+    border-radius: 12px; color: #ffd54f;
+    font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 0.5rem;
+  }
+  .hint-btn:hover { background: rgba(255,193,7,0.3); }
+  .hint-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .hint-text {
+    font-size: 0.82rem; color: #ffd54f;
+    text-align: center; min-height: 1.2em;
+    margin-bottom: 0.5rem; font-style: italic;
+  }
+
+  /* ══════════════════════════════════════
+     RESULTS SCREEN
+  ══════════════════════════════════════ */
+  #resultsScreen { }
+  .results-emoji {
+    font-size: 5rem; text-align: center; margin-bottom: 1rem;
+    animation: bounce-in 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  .results-title {
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    font-weight: 900; text-align: center;
+    color: #fff; margin-bottom: 0.5rem;
+  }
+  .results-score {
+    font-size: clamp(3rem, 10vw, 5rem);
+    font-weight: 900; text-align: center;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 0.5rem;
+  }
+  .stars-row {
+    display: flex; justify-content: center; gap: 0.5rem;
+    font-size: 2.5rem; margin-bottom: 1rem;
+  }
+  .star { animation: star-pop 0.4s cubic-bezier(0.36,0.07,0.19,0.97) both; }
+  .star:nth-child(2) { animation-delay: 0.15s; }
+  .star:nth-child(3) { animation-delay: 0.30s; }
+  @keyframes star-pop {
+    0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+    70%  { transform: scale(1.2) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .results-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem; margin-bottom: 1.5rem;
+  }
+  .result-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 0.85rem 0.5rem;
+    text-align: center;
+  }
+  .result-stat .rs-num {
+    font-size: 1.6rem; font-weight: 900; color: #fff; display: block;
+  }
+  .result-stat .rs-label {
+    font-size: 0.7rem; color: rgba(255,255,255,0.6);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* ── BADGES ── */
+  .badges-section { margin-bottom: 1.5rem; }
+  .badges-title {
+    font-size: 0.82rem; font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.75rem; text-align: center;
+  }
+  .badges-row {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;
+  }
+  .badge-item {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px; padding: 0.35rem 0.85rem;
+    font-size: 0.8rem; color: #fff; font-weight: 600;
+    display: flex; align-items: center; gap: 0.35rem;
+  }
+  .badge-item.new-badge {
+    background: linear-gradient(135deg, rgba(240,147,251,0.3), rgba(245,87,108,0.3));
+    border-color: #f093fb;
+    animation: badge-glow 1.5s ease infinite alternate;
+  }
+  @keyframes badge-glow {
+    0%   { box-shadow: 0 0 5px rgba(240,147,251,0.3); }
+    100% { box-shadow: 0 0 20px rgba(240,147,251,0.7); }
+  }
+
+  /* ── RESULTS BUTTONS ── */
+  .results-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .results-btns button {
+    flex: 1; min-width: 120px; padding: 0.9rem;
+    border: none; border-radius: 14px;
+    font-size: 1rem; font-weight: 800; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase;
+  }
+  .btn-play-again {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(240,100,200,0.35);
+  }
+  .btn-play-again:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(240,100,200,0.5); }
+  .btn-change {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3) !important;
+    color: #fff;
+  }
+  .btn-change:hover { background: rgba(255,255,255,0.25); }
+
+  /* ══════════════════════════════════════
+     HIGH SCORES SCREEN
+  ══════════════════════════════════════ */
+  #scoresScreen { }
+  .scores-list { margin-bottom: 1.5rem; }
+  .score-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.75rem 1rem; margin-bottom: 0.5rem;
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .score-rank {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.85rem; color: #fff; flex-shrink: 0;
+  }
+  .score-rank.gold   { background: linear-gradient(135deg, #f6d365, #fda085); }
+  .score-rank.silver { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; }
+  .score-rank.bronze { background: linear-gradient(135deg, #d4a574, #c07a3d); }
+  .score-info { flex: 1; }
+  .score-name  { font-weight: 700; font-size: 0.95rem; color: #fff; }
+  .score-meta  { font-size: 0.72rem; color: rgba(255,255,255,0.5); margin-top: 1px; }
+  .score-pts   { font-size: 1.2rem; font-weight: 900; color: #f093fb; }
+
+  /* ══════════════════════════════════════
+     CONFETTI
+  ══════════════════════════════════════ */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    pointer-events: none; z-index: 200;
+    animation: confetti-fall linear forwards;
+    border-radius: 2px;
+  }
+  @keyframes confetti-fall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── COIN ANIMATION ── */
+  .coin-fly {
+    position: fixed; z-index: 150;
+    font-size: 1.5rem; pointer-events: none;
+    animation: coin-to-score 0.8s ease forwards;
+  }
+  @keyframes coin-to-score {
+    0%   { transform: scale(1); opacity: 1; }
+    100% { transform: translateY(-150px) scale(0.3); opacity: 0; }
+  }
+
+  /* ── SCROLL STYLE ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .glass-card { padding: 1.25rem; border-radius: 18px; }
+    .age-grid { grid-template-columns: repeat(2, 1fr); }
+    .theme-grid { grid-template-columns: repeat(3, 1fr); }
+    .answers-grid { gap: 0.6rem; }
+    .results-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* ── LOADING SCREEN ── */
+  #loadingScreen {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  .loading-emoji {
+    font-size: 5rem; text-align: center; margin-bottom: 1rem;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  .loading-text {
+    font-size: 1.5rem; font-weight: 800; color: #fff; text-align: center;
+    animation: pulse 1s ease infinite alternate;
+  }
+  @keyframes pulse { 0%{opacity:0.5} 100%{opacity:1} }
+
+  /* ── NAV DOTS ── */
+  .nav-dots {
+    display: flex; gap: 0.4rem; justify-content: center; margin-top: 1rem;
+    position: relative; z-index: 1;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s; cursor: pointer;
+  }
+  .nav-dot.active { background: #fff; width: 24px; border-radius: 4px; }
+</style>
 </head>
-<body>
+<body class="theme-space">
 
-    <!-- HEADER -->
-    <header class="main-header">
-        <div class="logo">
-            🔢 MathFun Kids
-        </div>
-        <nav>
-            <a href="#lessons">Lessons</a>
-            <a href="#quiz">Quiz</a>
-            <a href="#progress">Progress</a>
-        </nav>
-        <div class="score-board">
-            ⭐ Stars: <span id="totalStars">0</span>
-        </div>
-    </header>
+<!-- ═══════════════════════════════════════
+     PARTICLES BACKGROUND
+═══════════════════════════════════════ -->
+<div class="particles" id="particles"></div>
+<div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span> Streak!</div>
 
-    <!-- HERO SECTION -->
-    <section class="hero">
-        <div class="hero-content">
-            <h1>🎉 Learn Math<br>the Fun Way!</h1>
-            <p>Add, Subtract, Multiply & More!</p>
-            <button class="btn-start" onclick="scrollToLessons()">
-                🚀 Start Learning!
-            </button>
-        </div>
-        <div class="hero-animation">
-            <div class="floating-number" style="--delay: 0s">1+1=2</div>
-            <div class="floating-number" style="--delay: 0.5s">5×3=15</div>
-            <div class="floating-number" style="--delay: 1s">10-4=6</div>
-            <div class="floating-number" style="--delay: 1.5s">8÷2=4</div>
-        </div>
-    </section>
+<!-- ═══════════════════════════════════════
+     SCREEN 1 — WELCOME / SETUP
+═══════════════════════════════════════ -->
+<div class="screen active" id="welcomeScreen">
+  <div class="welcome-title">🧮 Math Adventure!</div>
+  <p class="welcome-subtitle">Learn Maths the Fun Way!</p>
 
-    <!-- LESSONS SECTION -->
-    <section class="lessons" id="lessons">
-        <h2>📚 Choose Your Lesson</h2>
-        <div class="lessons-grid">
+  <div class="glass-card" style="max-height:85vh;overflow-y:auto;">
 
-            <div class="lesson-card addition" onclick="openLesson('addition')">
-                <div class="card-icon">➕</div>
-                <h3>Addition</h3>
-                <p>Learn to Add Numbers!</p>
-                <div class="difficulty">⭐ Easy</div>
-                <button class="btn-lesson">Play Now!</button>
-            </div>
-
-            <div class="lesson-card subtraction" onclick="openLesson('subtraction')">
-                <div class="card-icon">➖</div>
-                <h3>Subtraction</h3>
-                <p>Learn to Subtract!</p>
-                <div class="difficulty">⭐⭐ Medium</div>
-                <button class="btn-lesson">Play Now!</button>
-            </div>
-
-            <div class="lesson-card multiplication" onclick="openLesson('multiplication')">
-                <div class="card-icon">✖️</div>
-                <h3>Multiplication</h3>
-                <p>Master Times Tables!</p>
-                <div class="difficulty">⭐⭐⭐ Hard</div>
-                <button class="btn-lesson">Play Now!</button>
-            </div>
-
-            <div class="lesson-card division" onclick="openLesson('division')">
-                <div class="card-icon">➗</div>
-                <h3>Division</h3>
-                <p>Learn to Divide!</p>
-                <div class="difficulty">⭐⭐⭐ Hard</div>
-                <button class="btn-lesson">Play Now!</button>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- QUIZ SECTION -->
-    <section class="quiz-section" id="quiz">
-        <h2>🎯 Quick Quiz</h2>
-        <div class="quiz-container">
-            <div class="quiz-header">
-                <span>Question: <strong id="qNum">1</strong>/10</span>
-                <span>Score: <strong id="score">0</strong></span>
-                <span>Time: <strong id="timer">30</strong>s</span>
-            </div>
-
-            <div class="question-box">
-                <div class="question" id="question">Loading...</div>
-                <div class="options" id="options">
-                    <!-- Options generated by JS -->
-                </div>
-            </div>
-
-            <div class="quiz-controls">
-                <button class="btn-quiz" id="startQuiz" onclick="startQuiz()">
-                    🎮 Start Quiz!
-                </button>
-                <select id="quizLevel">
-                    <option value="easy">⭐ Easy (1-10)</option>
-                    <option value="medium">⭐⭐ Medium (1-50)</option>
-                    <option value="hard">⭐⭐⭐ Hard (1-100)</option>
-                </select>
-            </div>
-        </div>
-    </section>
-
-    <!-- PROGRESS SECTION -->
-    <section class="progress-section" id="progress">
-        <h2>📊 Your Progress</h2>
-        <div class="progress-grid">
-            <div class="progress-card">
-                <h3>➕ Addition</h3>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="addProgress"></div>
-                </div>
-                <span id="addScore">0%</span>
-            </div>
-            <div class="progress-card">
-                <h3>➖ Subtraction</h3>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="subProgress"></div>
-                </div>
-                <span id="subScore">0%</span>
-            </div>
-            <div class="progress-card">
-                <h3>✖️ Multiplication</h3>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="mulProgress"></div>
-                </div>
-                <span id="mulScore">0%</span>
-            </div>
-            <div class="progress-card">
-                <h3>➗ Division</h3>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="divProgress"></div>
-                </div>
-                <span id="divScore">0%</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- LESSON MODAL -->
-    <div class="modal" id="lessonModal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal()">✕</button>
-            <div id="modalContent">
-                <!-- Dynamic content loaded here -->
-            </div>
-        </div>
+    <!-- NAME -->
+    <div class="name-input-wrap">
+      <label>👤 Your Name</label>
+      <input type="text" class="name-input" id="playerName"
+             placeholder="Enter your name..." maxlength="20">
     </div>
 
-    <!-- RESULT MODAL -->
-    <div class="modal" id="resultModal">
-        <div class="modal-content result-modal">
-            <h2 id="resultTitle">🎉 Quiz Complete!</h2>
-            <div class="result-score">
-                <div class="big-score" id="finalScore">0/10</div>
-                <div class="stars-earned" id="starsEarned">⭐⭐⭐</div>
-            </div>
-            <p id="resultMessage">Great job!</p>
-            <div class="result-buttons">
-                <button onclick="restartQuiz()">🔄 Try Again</button>
-                <button onclick="closeResult()">🏠 Home</button>
-            </div>
-        </div>
+    <!-- AGE GROUP -->
+    <div class="selector-title">🎂 Choose Your Age Group</div>
+    <div class="age-grid" id="ageGrid">
+      <button class="age-btn" data-age="tiny" onclick="selectAge(this)">
+        <span class="age-emoji">🐣</span>
+        <span class="age-label">Tiny Stars</span>
+        <span class="age-range">Ages 4–5</span>
+        <span class="age-desc">Counting & simple sums</span>
+      </button>
+      <button class="age-btn" data-age="little" onclick="selectAge(this)">
+        <span class="age-emoji">🌟</span>
+        <span class="age-label">Little Stars</span>
+        <span class="age-range">Ages 6–7</span>
+        <span class="age-desc">Addition & subtraction</span>
+      </button>
+      <button class="age-btn" data-age="junior" onclick="selectAge(this)">
+        <span class="age-emoji">🚀</span>
+        <span class="age-label">Junior Heroes</span>
+        <span class="age-range">Ages 8–9</span>
+        <span class="age-desc">Tables & easy division</span>
+      </button>
+      <button class="age-btn" data-age="hero" onclick="selectAge(this)">
+        <span class="age-emoji">⚡</span>
+        <span class="age-label">Math Heroes</span>
+        <span class="age-range">Ages 10–11</span>
+        <span class="age-desc">Multiplication & division</span>
+      </button>
+      <button class="age-btn" data-age="master" onclick="selectAge(this)">
+        <span class="age-emoji">🏆</span>
+        <span class="age-label">Math Masters</span>
+        <span class="age-range">Ages 12–13</span>
+        <span class="age-desc">Advanced operations</span>
+      </button>
+      <button class="age-btn" data-age="genius" onclick="selectAge(this)">
+        <span class="age-emoji">🧠</span>
+        <span class="age-label">Math Genius</span>
+        <span class="age-range">Ages 14+</span>
+        <span class="age-desc">Challenging problems</span>
+      </button>
     </div>
 
-    <!-- CONFETTI Container -->
-    <div id="confetti-container"></div>
+    <!-- THEME -->
+    <div class="selector-title">🎨 Choose Your Theme</div>
+    <div class="theme-grid" id="themeGrid">
+      <button class="theme-btn selected" data-theme="space" onclick="selectTheme(this)">
+        <span class="theme-emoji">🚀</span>
+        <span class="theme-name">Space</span>
+      </button>
+      <button class="theme-btn" data-theme="jungle" onclick="selectTheme(this)">
+        <span class="theme-emoji">🌴</span>
+        <span class="theme-name">Jungle</span>
+      </button>
+      <button class="theme-btn" data-theme="ocean" onclick="selectTheme(this)">
+        <span class="theme-emoji">🌊</span>
+        <span class="theme-name">Ocean</span>
+      </button>
+      <button class="theme-btn" data-theme="castle" onclick="selectTheme(this)">
+        <span class="theme-emoji">🏰</span>
+        <span class="theme-name">Castle</span>
+      </button>
+      <button class="theme-btn" data-theme="candy" onclick="selectTheme(this)">
+        <span class="theme-emoji">🍭</span>
+        <span class="theme-name">Candy</span>
+      </button>
+      <button class="theme-btn" data-theme="robot" onclick="selectTheme(this)">
+        <span class="theme-emoji">🤖</span>
+        <span class="theme-name">Robot</span>
+      </button>
+    </div>
 
-    <script src="script.js"></script>
+    <!-- TOPICS -->
+    <div class="selector-title">📚 Choose Topics</div>
+    <div class="topic-grid" id="topicGrid">
+      <button class="topic-btn selected" data-topic="add" onclick="toggleTopic(this)">
+        <span class="topic-emoji">➕</span>Addition
+      </button>
+      <button class="topic-btn selected" data-topic="sub" onclick="toggleTopic(this)">
+        <span class="topic-emoji">➖</span>Subtraction
+      </button>
+      <button class="topic-btn selected" data-topic="mul" onclick="toggleTopic(this)">
+        <span class="topic-emoji">✖️</span>Multiplication
+      </button>
+      <button class="topic-btn selected" data-topic="div" onclick="toggleTopic(this)">
+        <span class="topic-emoji">➗</span>Division
+      </button>
+    </div>
+
+    <!-- START -->
+    <button class="start-btn" id="startBtn" onclick="startGame()" disabled>
+      🎮 Start Adventure!
+    </button>
+
+    <!-- HIGH SCORES LINK -->
+    <div style="text-align:center;margin-top:1rem;">
+      <button onclick="showScores()"
+        style="background:none;border:none;color:rgba(255,255,255,0.6);
+               font-size:0.85rem;cursor:pointer;text-decoration:underline;">
+        🏆 View High Scores
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2 — LOADING
+═══════════════════════════════════════ -->
+<div class="screen" id="loadingScreen">
+  <div class="loading-emoji" id="loadingEmoji">🚀</div>
+  <div class="loading-text" id="loadingText">Preparing your adventure...</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 — GAME
+═══════════════════════════════════════ -->
+<div class="screen" id="gameScreen">
+
+  <!-- TOP BAR -->
+  <div class="game-topbar">
+    <div class="topbar-pill">
+      <span class="pill-icon" id="themeIcon">🚀</span>
+      <span id="playerNameDisplay">Player</span>
+    </div>
+    <div class="timer-wrap">
+      <svg class="timer-svg" width="70" height="70" viewBox="0 0 70 70">
+        <circle class="timer-track" cx="35" cy="35" r="25"/>
+        <circle class="timer-fill"  cx="35" cy="35" r="25" id="timerCircle"/>
+      </svg>
+      <div class="timer-text" id="timerText">15</div>
+    </div>
+    <div class="topbar-pill">
+      ⭐ <span id="scoreDisplay">0</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <!-- QUESTION CARD -->
+  <div class="glass-card">
+    <div class="question-label">
+      Question <span id="qNum">1</span> of <span id="qTotal">10</span>
+      &nbsp;·&nbsp; <span id="topicLabel">Addition</span>
+    </div>
+    <div class="question-text" id="questionText">?</div>
+    <div class="question-hint" id="questionHint"></div>
+
+    <div class="answers-grid" id="answersGrid">
+      <button class="answer-btn" id="ans0" onclick="checkAnswer(0)"></button>
+      <button class="answer-btn" id="ans1" onclick="checkAnswer(1)"></button>
+      <button class="answer-btn" id="ans2" onclick="checkAnswer(2)"></button>
+      <button class="answer-btn" id="ans3" onclick="checkAnswer(3)"></button>
+    </div>
+
+    <button class="hint-btn" id="hintBtn" onclick="useHint()">
+      💡 Use Hint (3 remaining)
+    </button>
+    <div class="hint-text" id="hintText"></div>
+
+    <!-- NAV DOTS -->
+    <div class="nav-dots" id="navDots"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4 — RESULTS
+═══════════════════════════════════════ -->
+<div class="screen" id="resultsScreen">
+  <div class="glass-card">
+    <div class="results-emoji" id="resultsEmoji">🎉</div>
+    <div class="results-title" id="resultsTitle">Amazing!</div>
+    <div class="results-score" id="resultsScore">0 pts</div>
+    <div class="stars-row" id="starsRow"></div>
+
+    <div class="results-stats">
+      <div class="result-stat">
+        <span class="rs-num" id="rsCorrect">0</span>
+        <span class="rs-label">Correct</span>
+      </div>
+      <div class="result-stat">
+        <span class="rs-num" id="rsWrong">0</span>
+        <span class="rs-label">Wrong</span>
+      </div>
+      <div class="result-stat">
+        <span class="rs-num" id="rsTime">0s</span>
+        <span class="rs-label">Avg Time</span>
+      </div>
+    </div>
+
+    <div class="badges-section">
+      <div class="badges-title">🏅 Badges Earned</div>
+      <div class="badges-row" id="badgesRow"></div>
+    </div>
+
+    <div class="results-btns">
+      <button class="btn-play-again results-btns" onclick="playAgain()">🔄 Play Again</button>
+      <button class="btn-change" onclick="goHome()">🏠 Change Settings</button>
+    </div>
+    <div style="text-align:center;margin-top:0.75rem;">
+      <button onclick="showScores()"
+        style="background:none;border:none;color:rgba(255,255,255,0.6);
+               font-size:0.85rem;cursor:pointer;text-decoration:underline;">
+        🏆 High Scores
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 5 — HIGH SCORES
+═══════════════════════════════════════ -->
+<div class="screen" id="scoresScreen">
+  <div class="glass-card">
+    <div style="font-size:2.5rem;text-align:center;margin-bottom:0.5rem;">🏆</div>
+    <div class="results-title" style="margin-bottom:1.5rem;">Hall of Fame</div>
+    <div class="scores-list" id="scoresList"></div>
+    <div style="display:flex;gap:0.75rem;">
+      <button onclick="goHome()"
+        style="flex:1;padding:0.85rem;background:linear-gradient(135deg,#f093fb,#f5576c);
+               border:none;border-radius:14px;color:#fff;font-size:1rem;
+               font-weight:800;cursor:pointer;">
+        🏠 Home
+      </button>
+      <button onclick="clearScores()"
+        style="flex:1;padding:0.85rem;background:rgba(255,255,255,0.1);
+               border:2px solid rgba(255,255,255,0.2);border-radius:14px;color:#fff;
+               font-size:0.9rem;font-weight:700;cursor:pointer;">
+        🗑 Clear
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT ENGINE
+═══════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ══════════════════════════════════════════
+// CONFIGURATION
+// ══════════════════════════════════════════
+const THEMES = {
+  space:  { icon: '🚀', particles: ['⭐','🌙','💫','✨','🪐'] },
+  jungle: { icon: '🌴', particles: ['🍃','🌿','🦋','🌺','🍀'] },
+  ocean:  { icon: '🌊', particles: ['🐠','🐚','💎','🌊','⭐'] },
+  castle: { icon: '🏰', particles: ['⚔️','🛡️','💎','👑','⭐'] },
+  candy:  { icon: '🍭', particles: ['🍬','🍭','🍡','⭐','💖'] },
+  robot:  { icon: '🤖', particles: ['⚙️','🔧','💡','⚡','🔩'] }
+};
+
+const AGE_CONFIG = {
+  tiny:   { label: 'Tiny Stars',    range: [1,5],   ops: ['add'],             timeLimit: 20, hints: 5, qCount: 8  },
+  little: { label: 'Little Stars',  range: [1,10],  ops: ['add','sub'],       timeLimit: 18, hints: 4, qCount: 10 },
+  junior: { label: 'Junior Heroes', range: [1,12],  ops: ['add','sub','mul'], timeLimit: 15, hints: 3, qCount: 10 },
+  hero:   { label: 'Math Heroes',   range: [1,20],  ops: ['add','sub','mul','div'], timeLimit: 12, hints: 2, qCount: 12 },
+  master: { label: 'Math Masters',  range: [2,50],  ops: ['add','sub','mul','div'], timeLimit: 10, hints: 2, qCount: 12 },
+  genius: { label: 'Math Genius',   range: [5,100], ops: ['add','sub','mul','div'], timeLimit: 8,  hints: 1, qCount: 15 }
+};
+
+const TOPIC_LABELS = {
+  add: '➕ Addition',
+  sub: '➖ Subtraction',
+  mul: '✖️ Multiplication',
+  div: '➗ Division'
+};
+
+const BADGES_DEF = [
+  { id: 'first',     emoji: '🎯', label: 'First Win',       check: (s) => s.gamesPlayed >= 1 },
+  { id: 'perfect',   emoji: '💯', label: 'Perfect Score',   check: (s) => s.correct === s.total },
+  { id: 'speed',     emoji: '⚡', label: 'Speed Demon',     check: (s) => s.avgTime < 5 },
+  { id: 'streak3',   emoji: '🔥', label: 'Hot Streak x3',   check: (s) => s.maxStreak >= 3 },
+  { id: 'streak5',   emoji: '🌋', label: 'Unstoppable x5',  check: (s) => s.maxStreak >= 5 },
+  { id: 'streak10',  emoji: '🏆', label: 'Legend x10',      check: (s) => s.maxStreak >= 10 },
+  { id: 'hintless',  emoji: '🧠', label: 'No Hints',        check: (s) => s.hintsUsed === 0 },
+  { id: 'score500',  emoji: '⭐', label: '500 Club',         check: (s) => s.score >= 500 },
+  { id: 'score1000', emoji: '🌟', label: '1000 Club',        check: (s) => s.score >= 1000 },
+  { id: 'addpro',    emoji: '➕', label: 'Addition Pro',     check: (s) => s.topics?.includes('add') && s.correct >= 8 },
+  { id: 'mulpro',    emoji: '✖️', label: 'Multiply Master',  check: (s) => s.topics?.includes('mul') && s.correct >= 8 },
+];
+
+const CORRECT_MSGS = ['🎉 Brilliant!','⭐ Amazing!','🔥 On Fire!','💥 Fantastic!','🌟 Superstar!','👏 Excellent!','🎯 Spot On!','💪 Keep Going!'];
+const WRONG_MSGS   = ['😅 Almost!','🤔 Try Again!','💡 Keep Going!','🎯 So Close!'];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let state = {
+  playerName: '',
+  ageGroup:   '',
+  theme:      'space',
+  topics:     ['add','sub','mul','div'],
+  questions:  [],
+  current:    0,
+  score:      0,
+  correct:    0,
+  wrong:      0,
+  streak:     0,
+  maxStreak:  0,
+  hintsUsed:  0,
+  hintsLeft:  3,
+  times:      [],
+  qStartTime: 0,
+  timer:      null,
+  timeLeft:   15,
+  answered:   false,
+  earnedBadges: [],
+  gamesPlayed: 0
+};
+
+let allBadges  = JSON.parse(localStorage.getItem('mathBadges')  || '[]');
+let highScores = JSON.parse(localStorage.getItem('mathScores')  || '[]');
+
+// ══════════════════════════════════════════
+// PARTICLES
+// ══════════════════════════════════════════
+function createParticles(theme) {
+  const container = document.getElementById('particles');
+  container.innerHTML = '';
+  const items = THEMES[theme]?.particles || ['⭐'];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${Math.random() * 20 + 10}px;
+      height: ${Math.random() * 20 + 10}px;
+      animation-duration: ${Math.random() * 8 + 6}s;
+      animation-delay: ${Math.random() * 8}s;
+      font-size: ${Math.random() * 16 + 10}px;
+      background: transparent;
+    `;
+    p.textContent = items[Math.floor(Math.random() * items.length)];
+    container.appendChild(p);
+  }
+}
+
+// ══════════════════════════════════════════
+// SELECTION HANDLERS
+// ══════════════════════════════════════════
+function selectAge(btn) {
+  document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.ageGroup = btn.dataset.age;
+
+  // Auto-filter available topics based on age config
+  const cfg = AGE_CONFIG[state.ageGroup];
+  document.querySelectorAll('.topic-btn').forEach(b => {
+    const topic = b.dataset.topic;
+    if (cfg.ops.includes(topic)) {
+      b.style.opacity = '1';
+      b.style.pointerEvents = 'all';
+      b.classList.add('selected');
+    } else {
+      b.style.opacity = '0.3';
+      b.style.pointerEvents = 'none';
+      b.classList.remove('selected');
+    }
+  });
+  state.topics = [...cfg.ops];
+  validateStart();
+}
+
+function selectTheme(btn) {
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.theme = btn.dataset.theme;
+  document.body.className = `theme-${state.theme}`;
+  createParticles(state.theme);
+  validateStart();
+}
+
+function toggleTopic(btn) {
+  const topic = btn.dataset.topic;
+  if (btn.classList.contains('selected')) {
+    const sel = document.querySelectorAll('.topic-btn.selected');
+    if (sel.length <= 1) return; // Must have at least 1
+    btn.classList.remove('selected');
+    state.topics = state.topics.filter(t => t !== topic);
+  } else {
+    btn.classList.add('selected');
+    if (!state.topics.includes(topic)) state.topics.push(topic);
+  }
+  validateStart();
+}
+
+function validateStart() {
+  const name = document.getElementById('playerName').value.trim();
+  const ok = name.length > 0 && state.ageGroup && state.topics.length > 0;
+  document.getElementById('startBtn').disabled = !ok;
+}
+
+document.getElementById('playerName').addEventListener('input', validateStart);
+
+// ══════════════════════════════════════════
+// QUESTION GENERATOR
+// ══════════════════════════════════════════
+function generateQuestion(op, ageGroup) {
+  const cfg = AGE_CONFIG[ageGroup];
+  const [min, max] = cfg.range;
+  let a, b, answer, text, hint;
+
+  switch (op) {
+    case 'add':
+      a = rand(min, max); b = rand(min, max);
+      answer = a + b;
+      text = `${a} + ${b} = ?`;
+      hint = `Count up ${b} from ${a}`;
+      break;
+    case 'sub':
+      a = rand(min, max); b = rand(min, Math.min(a, max));
+      answer = a - b;
+      text = `${a} − ${b} = ?`;
+      hint = `Start at ${a} and count back ${b}`;
+      break;
+    case 'mul':
+      a = rand(min, Math.min(12, max)); b = rand(min, Math.min(12, max));
+      answer = a * b;
+      text = `${a} × ${b} = ?`;
+      hint = `Add ${a} together ${b} times`;
+      break;
+    case 'div':
+      b = rand(Math.max(2, min), Math.min(12, max));
+      answer = rand(min, Math.min(12, max));
+      a = b * answer;
+      text = `${a} ÷ ${b} = ?`;
+      hint = `How many times does ${b} fit into ${a}?`;
+      break;
+  }
+
+  // Generate 3 wrong answers
+  const wrongs = new Set();
+  while (wrongs.size < 3) {
+    const offset = rand(-5, 5);
+    const w = answer + offset;
+    if (w !== answer && w >= 0) wrongs.add(w);
+  }
+
+  const options = shuffle([answer, ...wrongs]);
+
+  return { text, answer, options, hint, op };
+}
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ══════════════════════════════════════════
+// GAME FLOW
+// ══════════════════════════════════════════
+function startGame() {
+  state.playerName  = document.getElementById('playerName').value.trim();
+  const cfg         = AGE_CONFIG[state.ageGroup];
+  state.hintsLeft   = cfg.hints;
+  state.hintsUsed   = 0;
+  state.score       = 0;
+  state.correct     = 0;
+  state.wrong       = 0;
+  state.streak      = 0;
+  state.maxStreak   = 0;
+  state.times       = [];
+  state.current     = 0;
+  state.earnedBadges = [];
+
+  // Filter topics by age
+  const validTopics = state.topics.filter(t => cfg.ops.includes(t));
+
+  // Build question list
+  state.questions = [];
+  for (let i = 0; i < cfg.qCount; i++) {
+    const op = validTopics[i % validTopics.length];
+    state.questions.push(generateQuestion(op, state.ageGroup));
+  }
+  state.questions = shuffle(state.questions);
+
+  // Show loading screen
+  showScreen('loadingScreen');
+  document.getElementById('loadingEmoji').textContent = THEMES[state.theme].icon;
+  document.getElementById('loadingText').textContent  = 'Preparing your adventure...';
+  createParticles(state.theme);
+
+  setTimeout(() => {
+    showScreen('gameScreen');
+    document.getElementById('playerNameDisplay').textContent = state.playerName;
+    document.getElementById('themeIcon').textContent = THEMES[state.theme].icon;
+    document.getElementById('qTotal').textContent    = state.questions.length;
+    buildNavDots();
+    renderQuestion();
+  }, 1500);
+}
+
+function buildNavDots() {
+  const dots = document.getElementById('navDots');
+  dots.innerHTML = '';
+  state.questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dots.appendChild(d);
+  });
+}
+
+function updateNavDots() {
+  const dots = document.querySelectorAll('.nav-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('active', i === state.current);
+  });
+}
+
+function renderQuestion() {
+  const q   = state.questions[state.current];
+  const cfg = AGE_CONFIG[state.ageGroup];
+
+  document.getElementById('qNum').textContent       = state.current + 1;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('questionHint').textContent = '';
+  document.getElementById('hintText').textContent    = '';
+  document.getElementById('hintBtn').textContent     = `💡 Use Hint (${state.hintsLeft} remaining)`;
+  document.getElementById('hintBtn').disabled        = state.hintsLeft <= 0;
+  document.getElementById('topicLabel').textContent  = TOPIC_LABELS[q.op] || '';
+
+  // Progress
+  const pct = (state.current / state.questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // Answers
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach((btn, i) => {
+    btn.textContent = q.options[i];
+    btn.className   = 'answer-btn';
+    btn.disabled    = false;
+  });
+
+  document.getElementById('scoreDisplay').textContent = state.score;
+
+  state.answered  = false;
+  state.qStartTime = Date.now();
+  updateNavDots();
+  startTimer(cfg.timeLimit);
+}
+
+// ══════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════
+function startTimer(seconds) {
+  clearInterval(state.timer);
+  state.timeLeft = seconds;
+  const circle   = document.getElementById('timerCircle');
+  const total    = 2 * Math.PI * 25; // circumference
+
+  function tick() {
+    const pct = state.timeLeft / seconds;
+    circle.style.strokeDashoffset = total * (1 - pct);
+
+    // Color changes
+    if (pct > 0.5)      circle.style.stroke = '#f093fb';
+    else if (pct > 0.25) circle.style.stroke = '#ffd54f';
+    else                 circle.style.stroke = '#f5576c';
+
+    document.getElementById('timerText').textContent = state.timeLeft;
+
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      if (!state.answered) timeOut();
+    } else {
+      state.timeLeft--;
+    }
+  }
+
+  tick();
+  state.timer = setInterval(tick, 1000);
+}
+
+function timeOut() {
+  state.answered = true;
+  state.wrong++;
+  state.streak = 0;
+
+  const q    = state.questions[state.current];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(btn => {
+    btn.disabled = true;
+    if (parseInt(btn.textContent) === q.answer) btn.classList.add('reveal');
+  });
+
+  showFeedback(false, '⏰ Time\'s Up!');
+  setTimeout(nextQuestion, 1800);
+}
+
+// ══════════════════════════════════════════
+// ANSWER CHECK
+// ══════════════════════════════════════════
+function checkAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+
+  const elapsed  = (Date.now() - state.qStartTime) / 1000;
+  state.times.push(elapsed);
+
+  const q      = state.questions[state.current];
+  const chosen = parseInt(document.getElementById(`ans${idx}`).textContent);
+  const btns   = document.querySelectorAll('.answer-btn');
+
+  btns.forEach(b => b.disabled = true);
+
+  if (chosen === q.answer) {
+    // CORRECT
+    btns[idx].classList.add('correct');
+    state.correct++;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+    // Score calculation
+    const timeBonus = Math.max(0, Math.floor(state.timeLeft * 3));
+    const streakBonus = Math.floor(state.streak > 1 ? state.streak * 5 : 0);
+    const pts = 50 + timeBonus + streakBonus;
+    state.score += pts;
+
+    document.getElementById('scoreDisplay').textContent = state.score;
+    showCoinAnimation(btns[idx]);
+    showFeedback(true, CORRECT_MSGS[Math.floor(Math.random() * CORRECT_MSGS.length)]);
+    showStreakBadge();
+  } else {
+    // WRONG
+    btns[idx].classList.add('wrong');
+    state.wrong++;
+    state.streak = 0;
+
+    // Reveal correct
+    btns.forEach(b => {
+      if (parseInt(b.textContent) === q.answer) b.classList.add('reveal');
+    });
+
+    showFeedback(false, WRONG_MSGS[Math.floor(Math.random() * WRONG_MSGS.length)]);
+  }
+
+  setTimeout(nextQuestion, 1800);
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    endGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ══════════════════════════════════════════
+// HINT
+// ══════════════════════════════════════════
+function useHint() {
+  if (state.hintsLeft <= 0 || state.answered) return;
+  state.hintsLeft--;
+  state.hintsUsed++;
+
+  const q    = state.questions[state.current];
+  const btns = document.querySelectorAll('.answer-btn');
+
+  // Eliminate one wrong answer
+  const wrongBtns = [...btns].filter(b => parseInt(b.textContent) !== q.answer && !b.disabled);
+  if (wrongBtns.length > 0) {
+    const toRemove = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+    toRemove.style.opacity = '0.2';
+    toRemove.disabled = true;
+  }
+
+  document.getElementById('hintText').textContent  = `💡 ${q.hint}`;
+  document.getElementById('hintBtn').textContent   = `💡 Use Hint (${state.hintsLeft} remaining)`;
+  document.getElementById('hintBtn').disabled      = state.hintsLeft <= 0;
+}
+
+// ══════════════════════════════════════════
+// FEEDBACK ANIMATIONS
+// ══════════════════════════════════════════
+function showFeedback(correct, msg) {
+  const el = document.createElement('div');
+  el.className = 'feedback-overlay';
+  el.innerHTML = `<div class="feedback-text">${msg}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 700);
+}
+
+function showStreakBadge() {
+  if (state.streak < 2) {
+    document.getElementById('streakBadge').style.display = 'none';
+    return;
+  }
+  const badge = document.getElementById('streakBadge');
+  document.getElementById('streakCount').textContent = state.streak;
+  badge.style.display = 'flex';
+  badge.style.animation = 'none';
+  badge.offsetHeight; // reflow
+  badge.style.animation = 'streak-pop 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97)';
+}
+
+function showCoinAnimation(btn) {
+  const rect = btn.getBoundingClientRect();
+  const coin = document.createElement('div');
+  coin.className  = 'coin-fly';
+  coin.textContent = '⭐';
+  coin.style.left = rect.left + rect.width / 2 + 'px';
+  coin.style.top  = rect.top + 'px';
+  document.body.appendChild(coin);
+  setTimeout(() => coin.remove(), 900);
+}
+
+// ══════════════════════════════════════════
+// END GAME
+// ══════════════════════════════════════════
+function endGame() {
+  clearInterval(state.timer);
+  document.getElementById('streakBadge').style.display = 'none';
+  state.gamesPlayed++;
+
+  const total   = state.questions.length;
+  const pct     = state.correct / total;
+  const avgTime = state.times.length
+    ? (state.times.reduce((a,b) => a+b, 0) / state.times.length).toFixed(1)
+    : 0;
+
+  // Stars
+  let stars = 0;
+  if (pct >= 0.9) stars = 3;
+  else if (pct >= 0.7) stars = 2;
+  else if (pct >= 0.4) stars = 1;
+
+  // Emoji + title
+  let emoji, title;
+  if (pct === 1)        { emoji = '🏆'; title = 'Perfect Score!'; }
+  else if (pct >= 0.8)  { emoji = '🌟'; title = 'Outstanding!'; }
+  else if (pct >= 0.6)  { emoji = '🎉'; title = 'Great Job!'; }
+  else if (pct >= 0.4)  { emoji = '😊'; title = 'Good Try!'; }
+  else                  { emoji = '💪'; title = 'Keep Practising!'; }
+
+  // Check badges
+  const statsForBadges = {
+    correct:     state.correct,
+    total,
+    avgTime:     parseFloat(avgTime),
+    maxStreak:   state.maxStreak,
+    hintsUsed:   state.hintsUsed,
+    score:       state.score,
+    gamesPlayed: state.gamesPlayed,
+    topics:      state.topics
+  };
+
+  state.earnedBadges = [];
+  BADGES_DEF.forEach(b => {
+    if (b.check(statsForBadges)) {
+      if (!allBadges.includes(b.id)) {
+        allBadges.push(b.id);
+        state.earnedBadges.push({ ...b, isNew: true });
+      } else {
+        state.earnedBadges.push({ ...b, isNew: false });
+      }
+    }
+  });
+  localStorage.setItem('mathBadges', JSON.stringify(allBadges));
+
+  // Save high score
+  const scoreEntry = {
+    name:     state.playerName,
+    score:    state.score,
+    correct:  state.correct,
+    total,
+    age:      AGE_CONFIG[state.ageGroup]?.label || state.ageGroup,
+    theme:    THEMES[state.theme]?.icon || '🎮',
+    date:     new Date().toLocaleDateString()
+  };
+  highScores.push(scoreEntry);
+  highScores.sort((a, b) => b.score - a.score);
+  highScores = highScores.slice(0, 10);
+  localStorage.setItem('mathScores', JSON.stringify(highScores));
+
+  // Render results
+  document.getElementById('resultsEmoji').textContent  = emoji;
+  document.getElementById('resultsTitle').textContent  = title;
+  document.getElementById('resultsScore').textContent  = `${state.score} pts`;
+  document.getElementById('rsCorrect').textContent     = state.correct;
+  document.getElementById('rsWrong').textContent       = state.wrong;
+  document.getElementById('rsTime').textContent        = avgTime + 's';
+
+  // Stars
+  const starsRow = document.getElementById('starsRow');
+  starsRow.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('span');
+    s.className  = 'star';
+    s.textContent = i < stars ? '⭐' : '☆';
+    starsRow.appendChild(s);
+  }
+
+  // Badges
+  const badgesRow = document.getElementById('badgesRow');
+  badgesRow.innerHTML = '';
+  if (state.earnedBadges.length === 0) {
+    badgesRow.innerHTML = '<span style="color:rgba(255,255,255,0.4);font-size:0.82rem;">Keep playing to earn badges!</span>';
+  } else {
+    state.earnedBadges.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'badge-item' + (b.isNew ? ' new-badge' : '');
+      el.innerHTML = `${b.emoji} ${b.label}${b.isNew ? ' <small>NEW!</small>' : ''}`;
+      badgesRow.appendChild(el);
+    });
+  }
+
+  showScreen('resultsScreen');
+
+  // Confetti for good score
+  if (pct >= 0.7) launchConfetti();
+}
+
+// ══════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#f093fb','#f5576c','#ffd54f','#38ef7d','#60a5fa','#fff'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        top: -20px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        width: ${Math.random() * 12 + 6}px;
+        height: ${Math.random() * 12 + 6}px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        animation-duration: ${Math.random() * 2 + 2}s;
+        animation-delay: ${Math.random() * 0.5}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }, i * 40);
+  }
+}
+
+// ══════════════════════════════════════════
+// HIGH SCORES
+// ══════════════════════════════════════════
+function showScores() {
+  const list = document.getElementById('scoresList');
+  list.innerHTML = '';
+
+  if (highScores.length === 0) {
+    list.innerHTML = '<p style="text-align:center;color:rgba(255,255,255,0.4);padding:2rem;">No scores yet. Play your first game!</p>';
+  } else {
+    highScores.forEach((s, i) => {
+      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+      const medals    = ['🥇','🥈','🥉'];
+      const item      = document.createElement('div');
+      item.className  = 'score-item';
+      item.innerHTML  = `
+        <div class="score-rank ${rankClass}">${i < 3 ? medals[i] : i+1}</div>
+        <div class="score-info">
+          <div class="score-name">${s.theme} ${s.name}</div>
+          <div class="score-meta">${s.age} · ${s.correct}/${s.total} correct · ${s.date}</div>
+        </div>
+        <div class="score-pts">${s.score}</div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  showScreen('scoresScreen');
+}
+
+function clearScores() {
+  if (confirm('Clear all high scores?')) {
+    highScores = [];
+    localStorage.removeItem('mathScores');
+    showScores();
+  }
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function playAgain() {
+  startGame();
+}
+
+function goHome() {
+  clearInterval(state.timer);
+  document.getElementById('streakBadge').style.display = 'none';
+  showScreen('welcomeScreen');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init() {
+  createParticles('space');
+
+  // Pre-select all topics visually
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.add('selected'));
+  state.topics = ['add','sub','mul','div'];
+}
+
+init();
+</script>
 </body>
 </html>
